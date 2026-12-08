@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Informed Intelligence | Sprinklr</title>
+<meta name="description" content="The future of AI in customer service: the intelligence explosion, personal agents, and Sprinklr’s Informed Intelligence.">
+<meta name="theme-color" content="#020B1F">
+<meta property="og:title" content="Informed Intelligence | Sprinklr">
+<meta property="og:description" content="Everyone will have AI. Few will have context.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="/assets/sprinklr-mark.png">
+<link rel="preload" as="image" href="/assets/sprinklr-logo-reversed.png" media="(prefers-color-scheme: dark)">
+<link rel="preload" as="image" href="/assets/sprinklr-logo.png" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2FAFD; --bg2:#DDF3FB; --ink:#172A29; --muted:#5E6E6D; --line:rgba(23,42,41,.14);
+  --panel:rgba(255,255,255,.72);
+  --blue:#0B6FA8; --cyan:#007FA0; --orange:#B26A00; --green:#3D8A26; --soft:#5B7BA8; --sky:#2B8FC6;
+  --glow:rgba(0,150,200,.35);
+  --trail:.34;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#020B1F; --bg2:#002060; --ink:#EAF2FB; --muted:#93A7C4; --line:rgba(234,242,251,.13);
+    --panel:rgba(0,32,96,.55);
+    --blue:#128ACC; --cyan:#00BAE8; --orange:#FAA31A; --green:#70BF54; --soft:#A9C7EE; --sky:#6FC3F0;
+    --glow:rgba(0,186,232,.5);
+    --trail:.26;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#020B1F; --bg2:#002060; --ink:#EAF2FB; --muted:#93A7C4; --line:rgba(234,242,251,.13);
+  --panel:rgba(0,32,96,.55);
+  --blue:#128ACC; --cyan:#00BAE8; --orange:#FAA31A; --green:#70BF54; --soft:#A9C7EE; --sky:#6FC3F0;
+  --glow:rgba(0,186,232,.5);
+  --trail:.26;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ---------- chrome ---------- */
+.progress{position:fixed;top:0;left:0;right:0;z-index:20;padding-top:env(safe-area-inset-top,0px);pointer-events:none}
+.progress i{display:block;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--orange),var(--blue),var(--cyan),var(--green))}
+.dots{position:fixed;right:clamp(10px,2vw,28px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:12px}
+.dots button{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;padding:0;cursor:pointer;transition:background .3s,border-color .3s,transform .3s}
+.dots button[aria-current="true"]{background:var(--cyan);border-color:var(--cyan);transform:scale(1.25)}
+.dots button:focus-visible,.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hud{position:fixed;left:clamp(14px,2.4vw,32px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20;font-size:15px;color:var(--muted);transition:opacity 1s;max-width:60vw}
+.hud.gone{opacity:0}
+.btn{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(8px)}
+.notes-toggle{position:fixed;right:clamp(14px,2.4vw,32px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:21}
+.notes{position:fixed;right:clamp(14px,2.4vw,32px);bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:21;width:min(440px,calc(100vw - 28px));max-height:46vh;overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;backdrop-filter:blur(14px);
+  font-size:16px;line-height:1.55;display:none}
+.notes.open{display:block}
+.notes h4{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--cyan)}
+.notes p{margin:0 0 10px}
+
+/* ---------- scenes ---------- */
+main{position:relative;z-index:1}
+.scene{position:relative;height:calc(var(--len,2) * 100svh)}
+.stage{position:sticky;top:env(safe-area-inset-top,0px);height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  overflow:hidden;padding:clamp(28px,6vw,96px) clamp(22px,7vw,120px);display:grid;align-items:center}
+h1,h2,h3,p{margin:0}
+.display{font-weight:700;font-stretch:80%;letter-spacing:-.035em;line-height:.92}
+.h-xl{font-size:clamp(52px,9.2vw,150px)}
+.h-l{font-size:clamp(40px,6vw,96px)}
+.h-m{font-size:clamp(32px,4.2vw,64px)}
+.lede{font-size:clamp(19px,1.7vw,26px);line-height:1.45;color:var(--muted);max-width:34ch;font-weight:400}
+.small{font-size:clamp(15px,1.15vw,18px);color:var(--muted);line-height:1.5}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.1,1),transform .8s cubic-bezier(.2,.7,.1,1)}
+.reveal.on{opacity:1;transform:none}
+svg .reveal{transform:none}
+
+/* hero */
+.hero{align-content:center;gap:34px}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(.4em) rotate(2deg);filter:blur(10px);animation:wordIn 1.1s cubic-bezier(.2,.7,.1,1) forwards}
+@keyframes wordIn{to{opacity:1;transform:none;filter:none}}
+.hero .lede{opacity:0;animation:fadeIn 1.2s 1.6s forwards}
+.cue{opacity:0;animation:fadeIn 1s 2.4s forwards;display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted)}
+.cue span{width:1.5px;height:44px;background:linear-gradient(var(--cyan),transparent);animation:drip 2.2s 3s infinite}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* explosion */
+.split{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px)}
+.copy{display:grid;gap:26px;align-content:center}
+.chart{position:relative;width:100%;aspect-ratio:5/3;overflow:visible}
+.chart svg{width:100%;height:100%;overflow:visible}
+.axis{stroke:var(--line);stroke-width:2}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 8}
+.curve{fill:none;stroke:url(#curveGrad);stroke-width:5;stroke-linecap:round;filter:url(#soft)}
+.era text{fill:var(--ink);font-size:24px;font-weight:600}
+.era .yr{fill:var(--muted);font-size:19px;font-weight:400}
+.era circle{fill:var(--bg);stroke:var(--cyan);stroke-width:3}
+.axis-label{fill:var(--muted);font-size:18px}
+.head{fill:var(--ink);filter:url(#bloom)}
+.overflow-note{position:absolute;right:0;top:-8px;font-size:clamp(16px,1.3vw,20px);color:var(--orange);font-weight:600}
+
+/* expectations */
+.shift-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,90px)}
+.rows{display:grid;gap:clamp(12px,2vh,22px)}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-size:clamp(19px,1.75vw,28px);line-height:1.2}
+.row .old{position:relative;color:var(--muted);transition:opacity .8s}
+.row .old::after{content:"";position:absolute;left:0;right:0;top:55%;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+.row .arrow{width:42px;height:2px;background:var(--line);position:relative;opacity:.0;transition:opacity .6s .2s}
+.row .new{font-weight:600;opacity:0;transform:translateX(-18px);transition:opacity .7s .25s,transform .7s .25s cubic-bezier(.2,.7,.1,1)}
+.row.on .old{opacity:.55}
+.row.on .old::after{transform:scaleX(1)}
+.row.on .arrow{opacity:1;background:var(--cyan)}
+.row.on .new{opacity:1;transform:none}
+
+/* agents */
+.agents-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px)}
+.duel{display:grid;gap:22px}
+.duel svg{width:100%;height:auto;overflow:visible}
+.node-label{fill:var(--ink);font-size:22px;font-weight:600}
+.node-sub{fill:var(--muted);font-size:16px}
+.wire{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:3 7}
+.transcript{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:10px;font-size:clamp(14px,1.05vw,16px);line-height:1.5;backdrop-filter:blur(10px)}
+.transcript .t{opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.transcript .t.on{opacity:1;transform:none}
+.t .who{font-weight:500}
+.t.me .who{color:var(--orange)}
+.t.brand .who{color:var(--cyan)}
+.verdict{font-size:clamp(20px,1.8vw,28px);font-weight:600}
+.tag{font-size:14px;color:var(--muted)}
+
+/* blind spot */
+.blind{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch}
+.blind .copy{align-content:space-between;padding:2vh 0}
+.bubbles{display:grid;gap:12px;max-width:440px}
+.bubble{padding:14px 18px;border-radius:18px;font-size:clamp(16px,1.25vw,19px);line-height:1.4;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px)}
+.bubble.cust{border-bottom-left-radius:4px}
+.bubble.bot{border-bottom-right-radius:4px;justify-self:end;color:var(--muted)}
+.bubble b{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:var(--muted)}
+
+/* informed */
+.informed{align-content:end;justify-items:center;text-align:center;padding-bottom:clamp(40px,9vh,110px);gap:22px}
+.letters .l{display:inline-block;color:transparent;-webkit-text-stroke:1.2px var(--muted);transition:color .9s, -webkit-text-stroke-color .9s, text-shadow 1.4s}
+.letters.on .l{color:var(--ink);-webkit-text-stroke-color:transparent;text-shadow:0 0 38px var(--glow)}
+.only{font-size:clamp(20px,1.9vw,30px);font-weight:600}
+.only em{font-style:normal;color:var(--cyan)}
+
+/* moment */
+.moment{grid-template-rows:auto auto 1fr auto;align-content:stretch;gap:clamp(14px,2.2vh,26px)}
+.moment-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.ask{justify-self:center;font-size:clamp(22px,2.2vw,34px);font-weight:600;padding:14px 26px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px)}
+.cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,2.4vw,36px);min-height:0}
+.col{border-radius:22px;padding:clamp(18px,2vw,28px);display:grid;align-content:start;gap:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px)}
+.col h3{font-size:clamp(17px,1.3vw,20px);font-weight:600;color:var(--muted)}
+.col.lit{border-color:color-mix(in srgb,var(--cyan) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--cyan) 20%,transparent),0 30px 80px -40px var(--glow)}
+.col.lit h3{color:var(--cyan)}
+.reply{font-size:clamp(17px,1.4vw,22px);line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:9px;font-size:clamp(14px,1.02vw,16px);padding:7px 13px 7px 11px;border-radius:999px;border:1px solid var(--line);opacity:0;transform:scale(.92);transition:opacity .5s,transform .5s cubic-bezier(.2,.9,.2,1.3)}
+.chip.on{opacity:1;transform:none}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.punch{font-size:clamp(20px,1.8vw,28px);font-weight:600;text-align:center}
+
+/* employees */
+.emp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px)}
+.desk{border:1px solid var(--line);border-radius:24px;background:var(--panel);backdrop-filter:blur(12px);overflow:hidden}
+.desk-top{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:16px}
+.desk-top b{font-size:18px}
+.live{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:500}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.desk-body{display:grid;grid-template-columns:1fr 1fr}
+.cell{padding:18px 22px;border-bottom:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.cell:nth-child(odd){border-right:1px solid var(--line)}
+.cell h3{font-size:14px;font-weight:500;color:var(--muted)}
+.cell p{font-size:clamp(16px,1.2vw,19px);line-height:1.4}
+.cell.wide{grid-column:1/-1;border-right:none}
+.cell.say p{font-size:clamp(17px,1.35vw,21px)}
+.cell .reveal{transition-duration:.6s}
+.spark{width:100%;height:46px}
+.spark polyline{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* compounding */
+.loop{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px)}
+.loop svg{width:100%;max-height:72vh;overflow:visible}
+.loop-ring{fill:none;stroke:var(--line);stroke-width:2}
+.loop-node circle{fill:var(--bg2);stroke:var(--cyan);stroke-width:2.5;transition:fill .6s}
+.loop-node.on circle{fill:var(--cyan)}
+.loop-node text{fill:var(--ink);font-size:26px;font-weight:600}
+.loop-node .sub{fill:var(--muted);font-size:17px;font-weight:400}
+.loop-core{fill:var(--ink);font-size:30px;font-weight:700;letter-spacing:-.02em}
+
+/* finale */
+.finale{align-content:center;justify-items:center;text-align:center;gap:clamp(16px,3vh,30px)}
+.finale .sign{font-size:clamp(18px,1.5vw,24px);color:var(--muted)}
+.finale .sign b{color:var(--blue)}
+
+@media (max-width:900px){
+  .split,.shift-grid,.agents-grid,.blind,.emp,.loop{grid-template-columns:1fr;align-content:center;gap:26px}
+  .stage{padding:72px 22px 70px}
+  .chart{aspect-ratio:5/3.4}
+  .row{grid-template-columns:1fr;gap:4px}
+  .row .arrow{display:none}
+  .row .new{transform:translateY(-6px)}
+  .cols{grid-template-columns:1fr}
+  .col:first-child{display:none}
+  .blind .copy{align-content:start;gap:24px}
+  .bubbles{max-width:100%}
+  .desk-body{grid-template-columns:1fr}
+  .cell:nth-child(odd){border-right:none}
+  .duel svg{max-height:26vh}
+  .loop svg{max-height:44vh}
+  .dots{display:none}
+  .hud{display:none}
+  .moment{grid-template-rows:auto auto auto auto;align-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+
+/* brand */
+:root{--logo:url(/assets/sprinklr-logo.png)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo:url(/assets/sprinklr-logo-reversed.png)}}
+:root[data-theme="dark"]{--logo:url(/assets/sprinklr-logo-reversed.png)}
+.logo{display:inline-block;background:var(--logo) left center/contain no-repeat;aspect-ratio:720/156}
+.hero-brand{position:absolute;top:clamp(24px,4vw,56px);left:clamp(22px,7vw,120px);height:clamp(26px,2.4vw,36px);opacity:0;animation:fadeIn 1.2s .2s forwards}
+.corner-mark{position:fixed;left:clamp(14px,2.4vw,32px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:42px;aspect-ratio:140/113;z-index:19;
+  background:url(/assets/sprinklr-mark.png) center/contain no-repeat;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.corner-mark.on{opacity:.6}
+.sign-logo{height:clamp(44px,4.2vw,64px)}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<nav class="dots" id="dots" aria-label="Scenes"></nav>
+<div class="corner-mark" id="cornerMark" aria-hidden="true"></div>
+<p class="hud" id="hud">Scroll, or press → and ← to present. Press N for speaker notes.</p>
+<button class="btn notes-toggle" id="notesBtn" aria-expanded="false" aria-controls="notes">Speaker notes</button>
+<aside class="notes" id="notes" aria-live="polite"><h4 id="notesTitle"></h4><div id="notesBody"></div></aside>
+
+<main>
+
+<!-- 0. HERO -->
+<section class="scene" id="start" data-title="Opening" style="--len:1.6">
+  <div class="stage hero">
+    <span class="logo hero-brand" role="img" aria-label="Sprinklr"></span>
+    <h1 class="display h-xl" id="heroTitle">Everything is about to get very, very intelligent.</h1>
+    <p class="lede">The only question that matters now: intelligent about what?</p>
+    <div class="cue"><span></span>Scroll to begin</div>
+  </div>
+</section>
+
+<!-- 1. EXPLOSION -->
+<section class="scene" id="explosion" data-title="The intelligence explosion" style="--len:3.2">
+  <div class="stage split">
+    <div class="copy">
+      <h2 class="display h-l">Intelligence went exponential.</h2>
+      <p class="lede">Each leap arrived faster than the last, and each one made the next one easier to build.</p>
+      <p class="lede reveal" data-at=".86" style="color:var(--ink)">Customer service is where it lands first, because it’s where every brand meets every customer, every day.</p>
+    </div>
+    <div class="chart">
+      <p class="overflow-note reveal" data-at=".9">The chart just ran out of room.</p>
+      <svg viewBox="0 0 1000 600" role="img" aria-label="An exponential curve of AI capability over time, rising from talking, to reasoning, to acting, then shooting off the top of the chart.">
+        <defs>
+          <linearGradient id="curveGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="var(--blue)"/><stop offset=".6" stop-color="var(--cyan)"/><stop offset="1" stop-color="var(--orange)"/>
+          </linearGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
+          <filter id="bloom" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect class="frame" x="60" y="40" width="900" height="500" rx="6"/>
+        <line class="axis" x1="60" y1="540" x2="960" y2="540"/>
+        <line class="axis" x1="60" y1="540" x2="60" y2="40"/>
+        <text class="axis-label" x="60" y="580">Time</text>
+        <text class="axis-label" x="40" y="60" text-anchor="end" transform="rotate(-90 40 60)" dx="-4">Capability</text>
+        <path id="curve" class="curve" d=""/>
+        <g id="eras"></g>
+        <circle id="head" class="head" r="9" cx="80" cy="530"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 2. EXPECTATIONS -->
+<section class="scene" id="expectations" data-title="Customers have already moved" style="--len:3">
+  <div class="stage shift-grid">
+    <div class="copy">
+      <h2 class="display h-m">The best experience a customer has anywhere becomes the least they expect from you.</h2>
+      <p class="lede">Every time an AI gets something right for them, the bar moves for every brand they deal with.</p>
+    </div>
+    <div class="rows">
+      <div class="row reveal" data-at=".1"><span class="old">Business hours</span><span class="arrow"></span><span class="new">Right now</span></div>
+      <div class="row reveal" data-at=".27"><span class="old">Press 1 for billing</span><span class="arrow"></span><span class="new">Just say it</span></div>
+      <div class="row reveal" data-at=".44"><span class="old">Can I take your account number?</span><span class="arrow"></span><span class="new">You already know me</span></div>
+      <div class="row reveal" data-at=".61"><span class="old">Start again on every channel</span><span class="arrow"></span><span class="new">Pick up where I left off</span></div>
+      <div class="row reveal" data-at=".8"><span class="old">Fix it when I complain</span><span class="arrow"></span><span class="new">Fix it before I notice</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PERSONAL AGENTS -->
+<section class="scene" id="agents" data-title="Agents talking to agents" style="--len:3.2">
+  <div class="stage agents-grid">
+    <div class="copy">
+      <h2 class="display h-l">Your next customer might not be a person.</h2>
+      <p class="lede">Personal agents will shop, complain, negotiate and cancel on people’s behalf. Brands will answer with agents of their own.</p>
+      <p class="verdict reveal" data-at=".9">The agent with more context wins the conversation.</p>
+    </div>
+    <div class="duel">
+      <svg viewBox="0 0 800 220" role="img" aria-label="A customer’s personal agent and a brand’s agent exchanging messages along a connection.">
+        <path id="wire" class="wire" d="M120 110 C 300 20, 500 200, 680 110"/>
+        <circle r="7" fill="var(--orange)"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#wire"/></animateMotion></circle>
+        <circle r="7" fill="var(--cyan)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#wire"/></animateMotion></circle>
+        <circle cx="120" cy="110" r="56" fill="var(--bg2)" stroke="var(--orange)" stroke-width="3"/>
+        <circle cx="120" cy="110" r="20" fill="var(--orange)" opacity=".9"/>
+        <circle cx="680" cy="110" r="56" fill="var(--bg2)" stroke="var(--cyan)" stroke-width="3"/>
+        <circle cx="680" cy="110" r="20" fill="var(--cyan)" opacity=".9"/>
+        <text class="node-label" x="120" y="205" text-anchor="middle">Maya’s agent</text>
+        <text class="node-label" x="680" y="205" text-anchor="middle">Brand’s agent</text>
+      </svg>
+      <div class="transcript mono" aria-label="Illustrative exchange between two agents">
+        <p class="t me" data-at=".14"><span class="who">maya.agent</span> Cancel broadband. Owner wants the same speed for less.</p>
+        <p class="t brand" data-at=".3"><span class="who">brand.agent</span> Retention offer available: a discount on a 12-month renewal.</p>
+        <p class="t me" data-at=".46"><span class="who">maya.agent</span> A rival matches it. Also: two unresolved faults this month.</p>
+        <p class="t brand" data-at=".62"><span class="who">brand.agent</span> No faults found on record.</p>
+        <p class="t me" data-at=".76"><span class="who">maya.agent</span> Proceeding with cancellation. Owner notified.</p>
+        <p class="tag" style="font-family:'Bricolage Grotesque',system-ui,sans-serif">Illustrative exchange</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BLIND SPOT -->
+<section class="scene" id="blindspot" data-title="Brilliant and blindfolded" style="--len:2.6">
+  <div class="stage blind">
+    <div class="copy">
+      <div style="display:grid;gap:24px">
+        <h2 class="display h-l">Most AI agents are brilliant and blindfolded.</h2>
+        <p class="lede">They see the one channel they were deployed in. Your customer lives in all of them.</p>
+      </div>
+      <div class="bubbles">
+        <p class="bubble cust reveal" data-at=".3"><b>Customer, on chat</b>This is the third time I’ve contacted you about this.</p>
+        <p class="bubble bot reveal" data-at=".55"><b>AI agent</b>Sorry to hear that! Could you start by telling me what the issue is?</p>
+      </div>
+    </div>
+    <div></div>
+  </div>
+</section>
+
+<!-- 5. INFORMED INTELLIGENCE -->
+<section class="scene" id="informed" data-title="Informed Intelligence" style="--len:3.6">
+  <div class="stage informed">
+    <h2 class="display h-xl letters reveal" data-at=".42">Informed Intelligence</h2>
+    <p class="lede reveal" data-at=".6" style="max-width:46ch">Voice, digital, social, messaging, surveys, reviews, communities and employee feedback, gathered into one live understanding of every customer, and fed to every agent.</p>
+    <p class="only reveal" data-at=".8">Only <em>Sprinklr</em> is built this way, from a single platform up.</p>
+  </div>
+</section>
+
+<!-- 6. THE SAME MOMENT -->
+<section class="scene" id="moment" data-title="The same moment, informed" style="--len:3.6">
+  <div class="stage moment">
+    <div class="moment-head">
+      <h2 class="display h-m">Same customer. Same model. Different context.</h2>
+      <p class="tag">Illustrative scenario</p>
+    </div>
+    <p class="ask reveal" data-at=".04">“I want to cancel.”</p>
+    <div class="cols">
+      <div class="col">
+        <h3>Agent with one channel</h3>
+        <p class="reply reveal" data-at=".12" style="color:var(--muted)">I’m sorry to hear you’d like to leave. To process your cancellation, please confirm your account number and date of birth.</p>
+      </div>
+      <div class="col lit">
+        <h3>Agent with Informed Intelligence</h3>
+        <div class="chips">
+          <span class="chip" data-at=".22"><i style="background:var(--orange)"></i>Voice: two calls last week about a router fault, still open</span>
+          <span class="chip" data-at=".32"><i style="background:var(--cyan)"></i>Social: posted about slow speeds on Tuesday</span>
+          <span class="chip" data-at=".42"><i style="background:var(--green)"></i>Survey: unhappy after her last call</span>
+          <span class="chip" data-at=".52"><i style="background:var(--blue)"></i>Account: contract renews in 9 days</span>
+          <span class="chip" data-at=".6"><i style="background:var(--sky)"></i>History: a customer for 6 years</span>
+        </div>
+        <p class="reply reveal" data-at=".72">Maya, I can see the router problem has dragged on, and that isn’t good enough. I can get an engineer to you tomorrow morning and I’ve credited this month. If you still want to leave after that, I’ll make it painless.</p>
+      </div>
+    </div>
+    <p class="punch reveal" data-at=".88">One reply loses Maya. The other gives her a reason to stay.</p>
+  </div>
+</section>
+
+<!-- 7. EMPLOYEES -->
+<section class="scene" id="employees" data-title="Informed employees" style="--len:2.8">
+  <div class="stage emp">
+    <div class="copy">
+      <h2 class="display h-m">The same intelligence, in every employee’s hands.</h2>
+      <p class="lede">Before the advisor says hello, they know why the customer is calling, how they feel, and what will fix it.</p>
+      <p class="small reveal" data-at=".85">Informed agents for customers. Informed copilots for people. One shared understanding underneath.</p>
+    </div>
+    <div class="desk" role="img" aria-label="An advisor desktop showing a live summary of why the customer is calling, how they feel, what will fix it and a suggested opening line.">
+      <div class="desk-top"><b>Maya Okafor, broadband</b><span class="live">Incoming call</span></div>
+      <div class="desk-body">
+        <div class="cell"><h3>Why she’s calling</h3><p class="reveal" data-at=".15">Likely to cancel. Router fault open for eight days.</p></div>
+        <div class="cell"><h3>How she feels</h3>
+          <svg class="spark reveal" data-at=".3" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,8 30,10 60,9 90,18 120,22 150,31 175,36 198,42"/></svg>
+          <p class="reveal" data-at=".3" style="font-size:15px;color:var(--muted)">Frustration rising across calls, social and survey</p></div>
+        <div class="cell wide"><h3>What will fix it</h3><p class="reveal" data-at=".48">Book tomorrow’s first engineer slot, apply a one-month credit, and skip the retention script.</p></div>
+        <div class="cell wide say" style="border-bottom:none"><h3>Suggested opening</h3><p class="reveal" data-at=".66">“Hi Maya, I know you’ve had to chase us about the router. Let’s get it sorted on this call.”</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. COMPOUNDING -->
+<section class="scene" id="compounding" data-title="Context compounds" style="--len:2.6">
+  <div class="stage loop">
+    <div class="copy">
+      <h2 class="display h-l">Context compounds.</h2>
+      <p class="lede">Every conversation teaches the next one. The gap between informed and uninformed agents widens every day.</p>
+    </div>
+    <svg viewBox="-60 -40 720 680" role="img" aria-label="A loop: listen, understand, act, learn, feeding back into listening.">
+      <circle id="loopPath" class="loop-ring" cx="300" cy="300" r="230"/>
+      <path id="loopMotion" d="M300 70 A230 230 0 1 1 299.9 70" fill="none" stroke="none"/>
+      <circle r="9" fill="var(--orange)" filter="url(#bloom)"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#loopMotion"/></animateMotion></circle>
+      <g class="loop-node" data-at=".08"><circle cx="300" cy="70" r="18"/><text x="300" y="20" text-anchor="middle">Listen</text><text class="sub" x="300" y="-6" text-anchor="middle" dy="-2">signals arrive from every channel</text></g>
+      <g class="loop-node" data-at=".3"><circle cx="530" cy="300" r="18"/><text x="560" y="294">Understand</text><text class="sub" x="560" y="320">one live view of the customer</text></g>
+      <g class="loop-node" data-at=".52"><circle cx="300" cy="530" r="18"/><text x="300" y="584" text-anchor="middle">Act</text><text class="sub" x="300" y="610" text-anchor="middle">AI and human agents respond</text></g>
+      <g class="loop-node" data-at=".74"><circle cx="70" cy="300" r="18"/><text x="40" y="294" text-anchor="end">Learn</text><text class="sub" x="40" y="320" text-anchor="end">outcomes flow back in</text></g>
+      <text class="loop-core" x="300" y="310" text-anchor="middle">Smarter every turn</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 9. FINALE -->
+<section class="scene" id="finale" data-title="Close" style="--len:2.2">
+  <div class="stage finale">
+    <p class="display h-l reveal" data-at=".05">Everyone will have AI.</p>
+    <p class="display h-l reveal" data-at=".35" style="color:var(--cyan)">Few will have context.</p>
+    <p class="lede reveal" data-at=".6" style="max-width:40ch">Build the most informed agents in the world, for every customer and every employee.</p>
+    <div class="sign reveal" data-at=".72" style="display:grid;justify-items:center;gap:14px"><span class="logo sign-logo" role="img" aria-label="Sprinklr"></span><span>Informed Intelligence</span></div>
+    <button class="btn reveal" data-at=".8" id="replay">Watch again</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero words ---------- */
+  const ht = document.getElementById('heroTitle');
+  ht.innerHTML = ht.textContent.split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.15+i*.11}s">${w}</span>`).join(' ');
+
+  /* ---------- letters ---------- */
+  document.querySelectorAll('.letters').forEach(el=>{
+    el.setAttribute('aria-label', el.textContent);
+    el.innerHTML = [...el.textContent].map((c,i)=> c===' ' ? ' ' : `<span class="l" aria-hidden="true" style="transition-delay:${i*0.045}s">${c}</span>`).join('');
+  });
+
+  /* ---------- scene config ---------- */
+  const cfg = {
+    start:{mode:'drift',a:.65,beats:[0]},
+    explosion:{mode:'drift',a:.16,beats:[0,.25,.45,.66,.92]},
+    expectations:{mode:'drift',a:.22,beats:[0,.13,.3,.47,.64,.84]},
+    agents:{mode:'drift',a:.2,beats:[0,.17,.33,.49,.65,.8,.94]},
+    blindspot:{mode:'silo',a:.95,beats:[0,.34,.6,.9]},
+    informed:{mode:'converge',a:1,beats:[0,.3,.46,.64,.84]},
+    moment:{mode:'drift',a:.14,beats:[0,.07,.15,.25,.35,.45,.55,.63,.76,.92]},
+    employees:{mode:'drift',a:.16,beats:[0,.18,.33,.51,.69,.9]},
+    compounding:{mode:'orbit',a:.45,beats:[0,.12,.34,.56,.78,.95]},
+    finale:{mode:'orbit',a:1,beats:[0,.1,.4,.65,.85]}
+  };
+  const notes = {
+    start:["Open quietly. Let the particles drift.","Everyone in this room is about to have access to extraordinary AI. The models are becoming a commodity. So the real question is: intelligent about what? That is what this story is about."],
+    explosion:["Walk the curve: it learned to talk, then to reason, then to act.","Each step came faster than the last, and the tools built with one generation accelerate the next. Pause as the line breaks through the top of the frame. Customer service is the front line, because it is where every brand meets every customer, every day."],
+    expectations:["Let each old habit get crossed out before speaking to it.","Customers don’t compare you with your competitors any more. They compare you with the best experience they had anywhere this week. If an AI planned their holiday in two minutes, ‘please hold’ now feels broken."],
+    agents:["Read the exchange slowly. It is illustrative.","Personal agents change who the customer is. Soon an agent will call on someone’s behalf, armed with their history and their options. The brand’s agent lost here not because it was less intelligent, but because it knew less. It didn’t know about the faults."],
+    blindspot:["The particles split into silos. Point at the single dashed line.","Most AI agents today are wired into one channel. The chatbot can’t hear the calls, the voice bot can’t see the social posts, nobody reads the surveys in time. So the most capable model in the world still asks a frustrated customer to start again."],
+    informed:["Let the signals pour into the core before the words arrive.","This is Informed Intelligence: every signal from every channel, voice, digital, social, messaging, surveys, reviews, communities and employee feedback, unified in real time and fed to every agent. Sprinklr was built as one platform across these channels, which is why we can do this and others have to stitch it together."],
+    moment:["Same question, two answers. Let the chips land one by one.","Same customer, same underlying model. The only difference is context. The informed agent doesn’t follow a retention script; it fixes the actual problem and earns the right to keep her."],
+    employees:["Bring it back to people.","Informed Intelligence doesn’t only power AI agents. The same understanding sits in front of every advisor: why they’re calling, how they feel, what will fix it, and what to say first. Shorter calls, better outcomes, happier teams."],
+    compounding:["Follow the orange dot round the loop.","Listen, understand, act, learn. Every resolved conversation feeds the next one. That’s why this advantage compounds: the informed brand gets smarter every day while the uninformed one stands still."],
+    finale:["Pause between the two lines.","Everyone will have AI. Few will have context. That’s the bet: build the most informed agents in the world, for every customer and every employee. Then open for questions."]
+  };
+
+  const scenes = [...document.querySelectorAll('.scene')];
+  const sceneData = scenes.map(s => ({ el:s, id:s.id, title:s.dataset.title,
+    items:[...s.querySelectorAll('[data-at]')].map(e=>({e, at:parseFloat(e.dataset.at)})), p:0 }));
+
+  /* ---------- dots ---------- */
+  const dots = document.getElementById('dots');
+  sceneData.forEach((sd,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.setAttribute('aria-label', sd.title); b.title=sd.title;
+    b.addEventListener('click',()=>goTo(sd,0));
+    dots.appendChild(b); sd.dot=b;
+  });
+
+  /* ---------- explosion curve ---------- */
+  const curve=document.getElementById('curve'), head=document.getElementById('head'), erasG=document.getElementById('eras');
+  const K=4.3, f=u=>(Math.exp(K*u)-1)/(Math.exp(K)-1);
+  const X=u=>80+u*840, Y=u=>530-f(u)*470;
+  let d=''; for(let i=0;i<=120;i++){const u=i/120; d+=(i?'L':'M')+X(u).toFixed(1)+' '+Y(u).toFixed(1)+' ';}
+  d+='L 934 -700';
+  curve.setAttribute('d',d);
+  const L=curve.getTotalLength();
+  curve.style.strokeDasharray=L; curve.style.strokeDashoffset=L;
+  const eras=[
+    {u:.3, yr:'2022', t:'It could talk.', at:.2, dx:0, dy:-26, anchor:'middle'},
+    {u:.66,yr:'2024', t:'It could reason.', at:.42, dx:-22, dy:-6, anchor:'end'},
+    {u:.86,yr:'2025', t:'It could act.', at:.62, dx:-24, dy:4, anchor:'end'},
+    {u:1,  yr:'Next', t:'It acts for everyone, at once.', at:.8, dx:-26, dy:28, anchor:'end'}
+  ];
+  const explosionSD = sceneData.find(s=>s.id==='explosion');
+  eras.forEach(e=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','era reveal'); g.dataset.at=e.at;
+    const x=X(e.u), y=Y(e.u);
+    g.innerHTML=`<circle cx="${x}" cy="${y}" r="8"/><text class="yr" x="${x+e.dx}" y="${y+e.dy-28}" text-anchor="${e.anchor}">${e.yr}</text><text x="${x+e.dx}" y="${y+e.dy}" text-anchor="${e.anchor}">${e.t}</text>`;
+    erasG.appendChild(g);
+    explosionSD.items.push({e:g, at:e.at});
+  });
+  function drawCurve(p){
+    const q=Math.min(1,Math.max(0,p/0.9));
+    curve.style.strokeDashoffset=L*(1-q);
+    const pt=curve.getPointAtLength(L*q);
+    head.setAttribute('cx',pt.x); head.setAttribute('cy',pt.y);
+  }
+
+  /* ---------- loop nodes join items ---------- */
+
+  /* ---------- particle field ---------- */
+  const cv=document.getElementById('field'), ctx=cv.getContext('2d');
+  let W=0,H=0,DPR=1;
+  function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+  resize(); addEventListener('resize',resize);
+
+  let C={};
+  function readColors(){
+    const cs=getComputedStyle(root);
+    const g=n=>cs.getPropertyValue(n).trim();
+    C={bg:g('--bg'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),trail:parseFloat(g('--trail'))||.3,
+      dark: cs.colorScheme==='dark' || g('color-scheme')==='dark',
+      groups:[g('--orange'),g('--blue'),g('--cyan'),g('--green'),g('--soft'),g('--sky')]};
+    C.dark = g('--bg').toLowerCase()==='#020b1f';
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+  const N = innerWidth<700 ? 340 : 760;
+  const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const P=[];
+  for(let i=0;i<N;i++){
+    P.push({x:Math.random()*W,y:Math.random()*H,hx:Math.random(),hy:Math.random(),g:i%6,ph:Math.random()*Math.PI*2,
+      sp:.3+Math.random()*.9,r:.7+Math.random()*1.7,br:Math.random(),gx:gauss(),gy:gauss(),k:i});
+  }
+  const mix={drift:1,silo:0,converge:0,orbit:0};
+  let mode='drift', alpha=.65, alphaT=.65, cp=0, cpT=0;
+  const oc={x:W/2,y:H/2}, ocT={x:W/2,y:H/2};
+  const siloNames=['Voice','Chat','Social','Surveys','Email','Reviews'];
+  const ringNames=['Voice','Digital','Social','Messaging','Surveys','Reviews','Communities','Email','Employee feedback'];
+
+  function siloGeom(){
+    const wide=W>900;
+    const cx=wide?W*.68:W*.5, cy=wide?H*.52:H*.68;
+    const R=Math.min(wide?W*.22:W*.36, H*(wide?.3:.2));
+    return {cx,cy,R,centers:siloNames.map((_,k)=>{const a=-Math.PI/2+k*Math.PI/3;return {x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,a};})};
+  }
+  function convergeCenter(){return {x:W/2,y:H*(W>900?.36:.32)};}
+
+  let t=0, last=performance.now();
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now; t+=reduce?0:dt;
+    update();
+    for(const m in mix){mix[m]+=((m===mode?1:0)-mix[m])*(reduce?1:.045);}
+    alpha+=(alphaT-alpha)*(reduce?1:.05);
+    cp+=(cpT-cp)*(reduce?1:.08);
+    oc.x+=(ocT.x-oc.x)*.06; oc.y+=(ocT.y-oc.y)*.06;
+
+    ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=reduce?1:C.trail;
+    ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=1;
+
+    const sg=mix.silo>.01?siloGeom():null;
+    const cc=convergeCenter();
+    const ease=cp*cp*(3-2*cp);
+    const maxR=Math.hypot(W,H)*.55;
+    const orbR=Math.min(W,H)*.34;
+
+    ctx.globalCompositeOperation=C.dark?'lighter':'source-over';
+    for(const p of P){
+      let tx=0,ty=0,ws=0;
+      if(mix.drift>.01){const w=mix.drift;tx+=w*(p.hx*W+Math.sin(t*.25*p.sp+p.ph)*34);ty+=w*(p.hy*H+Math.cos(t*.2*p.sp+p.ph)*34);ws+=w;}
+      if(sg){const w=mix.silo,c=sg.centers[p.g],s=Math.min(W,H)*.045;tx+=w*(c.x+p.gx*s+Math.sin(t*p.sp+p.ph)*4);ty+=w*(c.y+p.gy*s+Math.cos(t*p.sp+p.ph)*4);ws+=w;}
+      if(mix.converge>.01){const w=mix.converge;const rr=(40+p.br*maxR)*(1-.9*ease)+4+(p.k%9);const ang=p.ph+t*(.12+38/(rr+30));tx+=w*(cc.x+Math.cos(ang)*rr);ty+=w*(cc.y+Math.sin(ang)*rr*.82);ws+=w;}
+      if(mix.orbit>.01){const w=mix.orbit;const rr=orbR+(p.br-.5)*60+p.gx*6;const ang=p.ph+t*.1*(0.6+p.sp*.4);tx+=w*(oc.x+Math.cos(ang)*rr);ty+=w*(oc.y+Math.sin(ang)*rr*.9);ws+=w;}
+      if(ws>0){tx/=ws;ty/=ws;}
+      const k=reduce?1:.075;
+      p.x+=(tx-p.x)*k; p.y+=(ty-p.y)*k;
+      ctx.globalAlpha=alpha*(C.dark?.85:.7);
+      ctx.fillStyle=C.groups[p.g];
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+
+    // silo overlay
+    if(sg && mix.silo>.05){
+      const a=mix.silo;
+      ctx.globalAlpha=a;
+      ctx.font=`500 ${W<700?13:16}px "Bricolage Grotesque", system-ui, sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      sg.centers.forEach((c,k)=>{
+        const lx=c.x+Math.cos(c.a)*Math.min(W,H)*.1, ly=c.y+Math.sin(c.a)*Math.min(W,H)*.1;
+        ctx.fillStyle=C.groups[k]; ctx.fillText(siloNames[k],lx,ly);
+      });
+      // agent + single sightline to Chat
+      const c=sg.centers[1];
+      ctx.strokeStyle=C.muted; ctx.lineWidth=1.5; ctx.setLineDash([5,7]); ctx.lineDashOffset=-t*20;
+      ctx.beginPath(); ctx.moveTo(sg.cx,sg.cy); ctx.lineTo(c.x,c.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=C.bg; ctx.strokeStyle=C.ink; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(sg.cx,sg.cy,W<700?22:30,0,6.283); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=C.ink; ctx.font=`600 ${W<700?12:15}px "Bricolage Grotesque", system-ui, sans-serif`;
+      ctx.fillText('AI agent',sg.cx,sg.cy);
+      ctx.globalAlpha=1;
+    }
+    // converge glow + labels
+    if(mix.converge>.05){
+      const a=mix.converge;
+      const gr=ctx.createRadialGradient(cc.x,cc.y,0,cc.x,cc.y,40+180*ease);
+      gr.addColorStop(0,C.dark?'rgba(234,242,251,.95)':'rgba(255,255,255,.95)');
+      gr.addColorStop(.25,C.dark?'rgba(0,186,232,.55)':'rgba(0,127,160,.35)');
+      gr.addColorStop(.6,C.dark?'rgba(18,138,204,.22)':'rgba(18,138,204,.14)');
+      gr.addColorStop(1,'rgba(0,186,232,0)');
+      ctx.globalAlpha=a*ease; ctx.fillStyle=gr;
+      ctx.beginPath(); ctx.arc(cc.x,cc.y,40+180*ease,0,6.283); ctx.fill();
+      const R=Math.min(W,H)*(W>900?.26:.3);
+      ctx.font=`500 ${W<700?12:16}px "Bricolage Grotesque", system-ui, sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ringNames.forEach((n,k)=>{
+        const show=Math.min(1,Math.max(0,(cp-(.06+k*.035))/.08));
+        if(show<=0)return;
+        const ang=-Math.PI/2+k*(2*Math.PI/ringNames.length)+t*.05;
+        ctx.globalAlpha=a*show*(1-Math.max(0,(cp-.92)/.08)*.4);
+        ctx.fillStyle=C.groups[k%6];
+        ctx.fillText(n,cc.x+Math.cos(ang)*R*1.35,cc.y+Math.sin(ang)*R*.82);
+      });
+      ctx.globalAlpha=1;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- scroll state ---------- */
+  const bar=document.getElementById('bar');
+  let active=null;
+  function update(){
+    const vh=innerHeight, sy=scrollY;
+    const max=document.documentElement.scrollHeight-vh;
+    bar.style.transform=`scaleX(${max>0?sy/max:0})`;
+    let act=sceneData[0];
+    for(const sd of sceneData){
+      const r=sd.el.getBoundingClientRect();
+      const span=sd.el.offsetHeight-vh;
+      const p=span>0?Math.min(1,Math.max(0,-r.top/span)):(r.top<=0?1:0);
+      sd.p=p;
+      if(r.top<=vh*.5 && r.bottom>vh*.5) act=sd;
+      for(const it of sd.items){ const on=p>=it.at; if(on!==it.e.classList.contains('on')) it.e.classList.toggle('on',on); }
+    }
+    drawCurve(sceneData.find(s=>s.id==='explosion').p);
+    const c=cfg[act.id];
+    mode=c.mode; alphaT=c.a;
+    cpT = act.id==='informed' ? Math.min(1,act.p/0.4) : (act.id==='blindspot'?0:cpT);
+    if(act.id==='compounding'){ ocT.x = W>900? W*.66 : W*.5; ocT.y = W>900? H*.5 : H*.66; }
+    else if(act.id==='finale'){ ocT.x=W/2; ocT.y=H/2; }
+    if(act!==active){ active=act; sceneData.forEach(s=>s.dot.setAttribute('aria-current', s===act?'true':'false')); renderNotes(); }
+  }
+
+  /* ---------- navigation ---------- */
+  function targetY(sd,p){return sd.el.offsetTop + p*Math.max(0,sd.el.offsetHeight-innerHeight) + 2;}
+  function goTo(sd,p){scrollTo({top:targetY(sd,p),behavior:reduce?'auto':'smooth'});}
+  function allTargets(){const a=[];sceneData.forEach(sd=>cfg[sd.id].beats.forEach(b=>a.push(targetY(sd,b))));return a.sort((x,y)=>x-y);}
+  function step(dir){
+    const y=scrollY, ts=allTargets();
+    let to = dir>0 ? ts.find(v=>v>y+8) : [...ts].reverse().find(v=>v<y-8);
+    if(to===undefined) return;
+    scrollTo({top:to,behavior:reduce?'auto':'smooth'});
+  }
+  addEventListener('keydown',e=>{
+    if(e.target.closest && e.target.closest('input,textarea')) return;
+    if(e.key===' ' && e.target.tagName==='BUTTON') return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();step(1);hideHud();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(-1);hideHud();}
+    else if(e.key==='n'||e.key==='N'){toggleNotes();}
+  });
+
+  /* ---------- notes ---------- */
+  const notesEl=document.getElementById('notes'), notesBtn=document.getElementById('notesBtn');
+  function renderNotes(){
+    if(!active) return;
+    document.getElementById('notesTitle').textContent=active.title;
+    document.getElementById('notesBody').innerHTML=(notes[active.id]||[]).map(s=>`<p>${s}</p>`).join('');
+  }
+  function toggleNotes(){const o=notesEl.classList.toggle('open');notesBtn.setAttribute('aria-expanded',o);notesBtn.textContent=o?'Hide notes':'Speaker notes';}
+  notesBtn.addEventListener('click',toggleNotes);
+
+  const hud=document.getElementById('hud');
+  function hideHud(){hud.classList.add('gone');document.getElementById('cornerMark').classList.add('on');}
+  setTimeout(hideHud,9000);
+
+  document.getElementById('replay').addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+
+  /* ---------- hash ---------- */
+  function fromHash(){const id=location.hash.slice(1);const sd=sceneData.find(s=>s.id===id);if(sd)goTo(sd,0);}
+  addEventListener('hashchange',fromHash);
+  if(location.hash) setTimeout(fromHash,60);
+
+  update();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
